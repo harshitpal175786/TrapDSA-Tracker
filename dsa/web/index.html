@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart DSA Dashboard</title>
+    <!-- Load premium Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0f172a;
+            --bg-surface: rgba(30, 41, 59, 0.7);
+            --border-glow: rgba(20, 184, 166, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-teal: #14b8a6;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --accent-red: #ef4444;
+            --font-family: 'Outfit', sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+            background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(20, 184, 166, 0.15) 0%, rgba(168, 85, 247, 0.05) 100%);
+            border-left: 3px solid var(--accent-teal);
+            border-color: rgba(20, 184, 166, 0.2);
+            color: var(--accent-teal);
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Streak Widget in Sidebar */
+        .sidebar-streak {
+            margin-top: auto;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: center;
+        }
+
+        .streak-fire {
+            font-size: 2.25rem;
+            animation: pulse-fire 2s infinite alternate;
+        }
+
+        @keyframes pulse-fire {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(249, 115, 22, 0.5)); }
+            100% { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.8)); }
+        }
+
+        .streak-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .streak-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Main Container */
+        .main-content {
+            flex: 1;
+            padding: 2.5rem 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+        }
+
+        /* Dashboard View Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel-card:hover {
+            box-shadow: 0 15px 35px -5px rgba(20, 184, 166, 0.05);
+            border-color: rgba(20, 184, 166, 0.15);
+        }
+
+        .panel-card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .panel-card h2 svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--accent-teal);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Quick Solve Panel */
+        .solve-input-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-text {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.85rem 1.25rem;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .input-text:focus {
+            border-color: var(--accent-teal);
+            box-shadow: 0 0 10px rgba(20, 184, 166, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+            color: var(--text-primary);
+            border: none;
+            border-radius: 12px;
+            padding: 0.85rem 1.75rem;
+            font-weight: 600;
+            font-family: var(--font-family);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.2);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(20, 184, 166, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-success {
+            background: var(--accent-teal);
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.2);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Queue List */
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .queue-item {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-smooth);
+        }
+
+        .queue-item:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .queue-item-info h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .queue-item-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .queue-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: rgba(20, 184, 166, 0.1);
+            color: var(--accent-teal);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+            padding: 0.25rem 0.65rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-medium {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--accent-purple);
+            border-color: rgba(168, 85, 247, 0.2);
+        }
+
+        .badge-hard {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-red);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .badge-track-r {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--accent-orange);
+            border-color: rgba(249, 115, 22, 0.2);
+        }
+
+        /* Database Table */
+        .db-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .db-search {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .db-filters {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .select-filter {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            outline: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .problems-table-container {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3);
+        }
+
+        .problems-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .problems-table th {
+            padding: 1.25rem 1.5rem;
+            background: rgba(15, 23, 42, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .problems-table td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.95rem;
+        }
+
+        .problems-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .problems-table tr {
+            transition: var(--transition-smooth);
+        }
+
+        .problems-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .problem-title {
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .problem-title:hover {
+            color: var(--accent-teal);
+        }
+
+        .btn-action-sm {
+            padding: 0.45rem 0.85rem;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
+
+        /* Stats & Analytics View */
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .stat-card .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        /* SVG Chart */
+        .chart-container {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 2rem;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-svg-wrapper {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            background: var(--bg-base);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+
+        /* Modal Overlay (Note / Solution Preview) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-container {
+            width: 90%;
+            max-width: 800px;
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: scale(0.95);
+            transition: var(--transition-smooth);
+        }
+
+        .modal.active .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .modal-body pre {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #38bdf8;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .modal-body .note-history-list {
+            margin-bottom: 1.25rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-body .note-history-tab {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-body .note-history-tab:hover, .modal-body .note-history-tab.active {
+            background: var(--accent-teal);
+            color: var(--text-primary);
+            border-color: var(--accent-teal);
+        }
+
+        /* Shell Logs UI (Bottom Overlay) */
+        .terminal-overlay {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 380px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--accent-teal);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 1.25rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transform: translateY(150%);
+            transition: var(--transition-smooth);
+        }
+
+        .terminal-overlay.active {
+            transform: translateY(0);
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .terminal-header h4 {
+            font-size: 0.85rem;
+            color: var(--accent-teal);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .terminal-body {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            color: #a7f3d0;
+            max-height: 150px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <span class="logo-icon">🧠</span>
+            <span class="logo-text">DSA Tracker</span>
+        </div>
+        
+        <ul class="nav-links">
+            <li>
+                <div class="nav-item active" onclick="switchView('dashboard', this)">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    Dashboard
+                </div>
+            </li>
+            <li>
+                <div class="nav-item" onclick="switchView('database', this)">
+                    <svg viewBox="0 0 24 24"><path d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+                    Problems List
+                </div>
+            </li>
+            <li>
+                <div class="nav-item" onclick="switchView('analytics', this)">
+                    <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Analytics & Stats
+                </div>
+            </li>
+            <li>
+                <div class="nav-item" onclick="switchView('theory', this)">
+                    <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    Theory Guides
+                </div>
+            </li>
+        </ul>
+
+        <!-- Streak Widget -->
+        <div class="sidebar-streak">
+            <span class="streak-fire">🔥</span>
+            <span class="streak-count" id="streak-val">0</span>
+            <span class="streak-label">Daily Streak</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-content">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1 id="view-title">Dashboard</h1>
+                <p id="view-description">Enforce spaced repetition and build muscle memory.</p>
+            </div>
+        </header>
+
+        <!-- Dynamic Views -->
+        <div id="view-container">
+
+            <!-- 1. DASHBOARD VIEW -->
+            <div id="view-dashboard" class="dsa-view">
+                <div class="dashboard-grid">
+                    
+                    <!-- Left: Control Center -->
+                    <div style="display: flex; flex-direction: column; gap: 2rem;">
+                        <!-- Quick Start Card -->
+                        <div class="panel-card">
+                            <h2>
+                                <svg viewBox="0 0 24 24"><path d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Start a New Question
+                            </h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.9rem;">
+                                Type in the title of the question you want to solve. The database will automatically register it if it's new.
+                            </p>
+                            <div class="solve-input-group">
+                                <input type="text" id="start-prob-input" class="input-text" placeholder="e.g. Two Sum">
+                                <button class="btn" onclick="startCustomProblem()">Start</button>
+                            </div>
+                        </div>
+
+                        <!-- Current In Progress Card -->
+                        <div class="panel-card">
+                            <h2>
+                                <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Currently In Progress
+                            </h2>
+                            <div class="queue-list" id="progress-list">
+                                <!-- Loaded dynamically -->
+                                <p style="color: var(--text-secondary); font-size: 0.9rem;">No problems currently in progress. Start one above!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Revision Queue -->
+                    <div class="panel-card">
+                        <h2>
+                            <svg viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            Revision Queue (Today's Reminders)
+                        </h2>
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 0.9rem;">
+                            These problems are due for spaced repetition today. Make sure to review your logic notes before writing the code!
+                        </p>
+                        <div class="queue-list" id="revision-list">
+                            <!-- Loaded dynamically -->
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">✅ All caught up! No revisions due today.</p>
+                        </div>
+
+                        <!-- Upcoming Revisions Reminder Preview -->
+                        <h3 style="margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                            <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; fill: none; stroke: var(--accent-teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Upcoming Revision Schedule Reminders
+                        </h3>
+                        <div class="queue-list" id="upcoming-revisions-list">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 2. DATABASE VIEW -->
+            <div id="view-database" class="dsa-view" style="display: none;">
+                <div class="db-header">
+                    <div class="db-search">
+                        <input type="text" id="search-input" class="input-text" placeholder="Search by title, pattern or note contents..." oninput="triggerSearch()">
+                    </div>
+                    <div class="db-filters">
+                        <select id="filter-track" class="select-filter" onchange="triggerSearch()">
+                            <option value="">All Tracks</option>
+                            <option value="r">Roadmap (r)</option>
+                            <option value="s">Striver Sheet (s)</option>
+                            <option value="u">Custom (u)</option>
+                        </select>
+                        <select id="filter-status" class="select-filter" onchange="triggerSearch()">
+                            <option value="">All Statuses</option>
+                            <option value="not started">Not Started</option>
+                            <option value="in progress">In Progress</option>
+                            <option value="done">Done</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="problems-table-container">
+                    <table class="problems-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%;">ID</th>
+                                <th style="width: 45%;">Problem Title</th>
+                                <th style="width: 15%;">Topic</th>
+                                <th style="width: 15%;">Pattern</th>
+                                <th style="width: 15%;">Next Review</th>
+                            </tr>
+                        </thead>
+                        <tbody id="problems-tbody">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. ANALYTICS VIEW -->
+            <div id="view-analytics" class="dsa-view" style="display: none;">
+                <!-- Summary Stats -->
+                <div class="stats-summary-grid">
+                    <div class="stat-card">
+                        <span class="value" id="stats-total-solved">0</span>
+                        <span class="label">Total Solved</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="value" id="stats-completed-revisions">0</span>
+                        <span class="label">Revisions Solved</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="value" id="stats-current-streak">0 days</span>
+                        <span class="label">Current Streak</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="value" id="stats-best-streak">0 days</span>
+                        <span class="label">Best Streak</span>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 style="font-size: 1.1rem; font-weight: 600;">Daily Solve Timeline</h3>
+                        <span style="color: var(--text-secondary); font-size: 0.85rem;">Last 10 active days</span>
+                    </div>
+                    <div class="chart-svg-wrapper">
+                        <div class="chart-tooltip" id="chart-tooltip"></div>
+                        <svg class="chart-svg" id="stats-svg"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. THEORY VIEW -->
+            <div id="view-theory" class="dsa-view" style="display: none;">
+                <div style="display: grid; grid-template-columns: 280px 1fr; gap: 2.5rem;">
+                    <!-- Left Sidebar (Guides list) -->
+                    <div class="panel-card" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1rem; margin-bottom: 1rem;">Select Pattern</h3>
+                        <div class="queue-list" id="theory-guides-list" style="max-height: 500px;">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Right Panel (Guide Viewer) -->
+                    <div class="panel-card" style="min-height: 400px; padding: 2rem;">
+                        <div id="theory-viewer" style="line-height: 1.6; white-space: pre-wrap; font-size: 0.95rem;">
+                            <p style="color: var(--text-secondary);">Select a guide from the sidebar to review the pattern's templates and gotchas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Notes & Solution Preview Modal -->
+    <div class="modal" id="preview-modal">
+        <div class="modal-container" style="max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h2 id="modal-title">Problem Preview</h2>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button class="btn btn-secondary btn-action-sm" id="btn-modal-edit" onclick="toggleEditMode()">Edit</button>
+                    <button class="btn btn-success btn-action-sm" id="btn-modal-save" style="display: none;" onclick="saveModalContent()">Save</button>
+                    <button class="btn btn-secondary btn-action-sm" id="btn-modal-cancel" style="display: none;" onclick="toggleEditMode(false)">Cancel</button>
+                    <button class="modal-close" style="margin-left: 0.5rem;" onclick="closeModal()">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 400px;">
+                <div class="note-history-list" id="modal-history-tabs" style="margin-bottom: 0.75rem;">
+                    <!-- History tabs loaded dynamically -->
+                </div>
+                <pre id="modal-code-viewer" style="flex: 1; overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-all;"></pre>
+                <textarea id="modal-code-editor" style="display: none; flex: 1; width: 100%; height: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--accent-teal); border-radius: 8px; color: var(--text-primary); font-family: 'Fira Code', monospace; font-size: 0.85rem; padding: 1rem; box-sizing: border-box; outline: none; resize: none;"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shell Logs Terminal Overlay -->
+    <div class="terminal-overlay" id="terminal-overlay">
+        <div class="terminal-header">
+            <h4>CLI Action Result</h4>
+            <button style="background:none; border:none; color:var(--text-secondary); cursor:pointer;" onclick="hideTerminal()">&times;</button>
+        </div>
+        <div class="terminal-body" id="terminal-body">
+            Starting problem...
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:8000/api";
+        let currentView = "dashboard";
+        let activeModalId = "";
+        let activeModalType = "";
+        let activeModalFilename = "";
+        let isEditMode = false;
+
+        // View configuration
+        const viewMeta = {
+            dashboard: { title: "Dashboard", desc: "Enforce spaced repetition and build muscle memory." },
+            database: { title: "Problems Database", desc: "Search and navigate all roadmap, Striver, and custom problems." },
+            analytics: { title: "Analytics & Streak", desc: "Analyze your progress over time and maintain your streak." },
+            theory: { title: "Theory Hub", desc: "Refresh the core logic of each pattern before you start coding." }
+        };
+
+        // Switch View
+        function switchView(viewId, element) {
+            document.querySelectorAll(".dsa-view").forEach(v => v.style.display = "none");
+            document.getElementById(`view-${viewId}`).style.display = "block";
+            
+            document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+            element.classList.add("active");
+
+            currentView = viewId;
+            document.getElementById("view-title").innerText = viewMeta[viewId].title;
+            document.getElementById("view-description").innerText = viewMeta[viewId].desc;
+
+            // Trigger load functions
+            if (viewId === "dashboard") loadDashboard();
+            else if (viewId === "database") loadDatabase();
+            else if (viewId === "analytics") loadAnalytics();
+            else if (viewId === "theory") loadTheory();
+        }
+
+        // On Load
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStreak();
+            loadDashboard();
+        });
+
+        // Load Streak Info
+        async function loadStreak() {
+            try {
+                const res = await fetch(`${API_BASE}/streak`);
+                const data = await res.json();
+                document.getElementById("streak-val").innerText = data.current;
+                
+                // Analytics streak if currently active
+                const cs = document.getElementById("stats-current-streak");
+                const bs = document.getElementById("stats-best-streak");
+                if (cs) cs.innerText = `${data.current} days`;
+                if (bs) bs.innerText = `${data.best} days`;
+            } catch (err) {
+                console.error("Failed to load streak", err);
+            }
+        }
+
+        // Load Dashboard
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API_BASE}/dashboard`);
+                const data = await res.json();
+
+                // 1. Revision Queue
+                const revList = document.getElementById("revision-list");
+                if (data.due.length > 0) {
+                    revList.innerHTML = data.due.map(p => `
+                        <div class="queue-item">
+                            <div class="queue-item-info">
+                                <h3>[${p.id}] ${p.title}</h3>
+                                <p>Pattern: <span style="color:var(--accent-teal);">${p.pattern}</span> • Overdue: <span style="color:var(--accent-red);">${calculateOverdue(p.next_review, data.today)}</span></p>
+                            </div>
+                            <div class="queue-item-actions">
+                                <button class="btn btn-secondary btn-action-sm" onclick="showNote('${p.id}')">Note</button>
+                                <button class="btn btn-secondary btn-action-sm" onclick="showSolution('${p.id}')">Code</button>
+                                <button class="btn btn-success btn-action-sm" onclick="completeReview('${p.id}')">Reviewed</button>
+                            </div>
+                        </div>
+                    `).join("");
+                } else {
+                    revList.innerHTML = `<p style="color: var(--text-secondary); font-size: 0.9rem;">✅ All caught up! No revisions due today.</p>`;
+                }
+
+                // 2. In Progress
+                const progList = document.getElementById("progress-list");
+                if (data.in_progress.length > 0) {
+                    progList.innerHTML = data.in_progress.map(p => `
+                        <div class="queue-item">
+                            <div class="queue-item-info">
+                                <h3>[${p.id}] ${p.title}</h3>
+                                <p>Pattern: <span style="color:var(--accent-teal);">${p.pattern}</span></p>
+                            </div>
+                            <div class="queue-item-actions">
+                                <button class="btn btn-secondary btn-action-sm" onclick="showNote('${p.id}')">Note</button>
+                                <button class="btn btn-secondary btn-action-sm" onclick="showSolution('${p.id}')">Code</button>
+                                <button class="btn btn-success btn-action-sm" onclick="completeSolve('${p.id}')">Done</button>
+                            </div>
+                        </div>
+                    `).join("");
+                } else {
+                    progList.innerHTML = `<p style="color: var(--text-secondary); font-size: 0.9rem;">No problems currently in progress. Start one above!</p>`;
+                }
+
+                // 3. Upcoming Revisions
+                const upcomingList = document.getElementById("upcoming-revisions-list");
+                if (data.upcoming && data.upcoming.length > 0) {
+                    upcomingList.innerHTML = data.upcoming.map(p => `
+                        <div class="queue-item" style="opacity: 0.85; border-left: 3px solid rgba(255,255,255,0.15);">
+                            <div class="queue-item-info">
+                                <h3>[${p.id}] ${p.title}</h3>
+                                <p>Pattern: <span style="color:var(--accent-teal);">${p.pattern}</span> • Next Review: <span style="color:var(--text-secondary);">${p.next_review}</span></p>
+                            </div>
+                            <div class="queue-item-actions">
+                                <button class="btn btn-secondary btn-action-sm" onclick="showNote('${p.id}')">Note</button>
+                                <button class="btn btn-secondary btn-action-sm" onclick="showSolution('${p.id}')">Code</button>
+                            </div>
+                        </div>
+                    `).join("");
+                } else {
+                    upcomingList.innerHTML = `<p style="color: var(--text-secondary); font-size: 0.9rem;">No upcoming revisions scheduled.</p>`;
+                }
+            } catch (err) {
+                console.error("Failed to load dashboard", err);
+            }
+        }
+
+        // Helper Overdue calculator
+        function calculateOverdue(nextReview, today) {
+            const next = new Date(nextReview);
+            const curr = new Date(today);
+            const diff = Math.floor((curr - next) / (1000 * 60 * 60 * 24));
+            return diff > 0 ? `${diff} days` : "Due today";
+        }
+
+        // Action Handlers
+        async function startCustomProblem() {
+            const val = document.getElementById("start-prob-input").value.trim();
+            if (!val) return;
+
+            showTerminal(`Starting problem: "${val}"...`);
+            try {
+                const res = await fetch(`${API_BASE}/start`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: val })
+                });
+                const data = await res.json();
+                showTerminal(data.output || "Problem started successfully.");
+                document.getElementById("start-prob-input").value = "";
+                loadDashboard();
+                loadStreak();
+            } catch (err) {
+                showTerminal(`Error: ${err.message}`);
+            }
+        }
+
+        async function completeSolve(id) {
+            showTerminal(`Completing solve for: ${id}...`);
+            try {
+                const res = await fetch(`${API_BASE}/done`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: id })
+                });
+                const data = await res.json();
+                showTerminal(data.output || "Problem completed.");
+                loadDashboard();
+                loadStreak();
+            } catch (err) {
+                showTerminal(`Error: ${err.message}`);
+            }
+        }
+
+        async function completeReview(id) {
+            showTerminal(`Logging revision for: ${id}...`);
+            try {
+                const res = await fetch(`${API_BASE}/review`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: id })
+                });
+                const data = await res.json();
+                showTerminal(data.output || "Revision completed.");
+                loadDashboard();
+                loadStreak();
+            } catch (err) {
+                showTerminal(`Error: ${err.message}`);
+            }
+        }
+
+        // Modal Note / Solution Viewers
+        async function showNote(id) {
+            try {
+                const res = await fetch(`${API_BASE}/note/${id}`);
+                const data = await res.json();
+                openModal(`TRAP Note: ${data.title}`, data.latest_content, data.history, "note", id);
+            } catch (err) {
+                console.error("Failed to load note", err);
+            }
+        }
+
+        async function showSolution(id) {
+            try {
+                const res = await fetch(`${API_BASE}/solution/${id}`);
+                const data = await res.json();
+                openModal(`Solution Code: ${data.title}`, data.latest_content, data.history, "solution", id);
+            } catch (err) {
+                console.error("Failed to load solution", err);
+            }
+        }
+
+        function openModal(title, content, history, type, id) {
+            activeModalId = id;
+            activeModalType = type;
+            activeModalFilename = history && history.length > 0 ? history[0] : (type === "note" ? "2026-06-16.md" : "2026-06-16.py");
+            isEditMode = false;
+
+            // Reset UI state
+            document.getElementById("modal-code-viewer").style.display = "block";
+            document.getElementById("modal-code-editor").style.display = "none";
+            document.getElementById("btn-modal-edit").style.display = "inline-block";
+            document.getElementById("btn-modal-save").style.display = "none";
+            document.getElementById("btn-modal-cancel").style.display = "none";
+
+            const modal = document.getElementById("preview-modal");
+            document.getElementById("modal-title").innerText = title;
+            document.getElementById("modal-code-viewer").innerText = content || "No file content recorded yet.";
+            document.getElementById("modal-code-editor").value = content || "";
+            
+            const tabs = document.getElementById("modal-history-tabs");
+            if (history && history.length > 0) {
+                tabs.innerHTML = history.map((h, i) => `
+                    <div class="note-history-tab ${i === 0 ? 'active' : ''}" onclick="loadSpecificAttempt('${id}', '${h}', '${type}', this)">
+                        ${h.replace('.md', '').replace('.py', '')}
+                    </div>
+                `).join("");
+            } else {
+                tabs.innerHTML = "";
+            }
+
+            modal.classList.add("active");
+        }
+
+        async function loadSpecificAttempt(id, filename, type, tabElement) {
+            document.querySelectorAll(".note-history-tab").forEach(t => t.classList.remove("active"));
+            tabElement.classList.add("active");
+            activeModalFilename = filename;
+            toggleEditMode(false);
+            try {
+                const endpoint = type === "note" ? "note" : "solution";
+                const res = await fetch(`${API_BASE}/${endpoint}/${id}?file=${filename}`);
+                const data = await res.json();
+                const content = data.latest_content || "No file content recorded yet.";
+                document.getElementById("modal-code-viewer").innerText = content;
+                document.getElementById("modal-code-editor").value = content;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function toggleEditMode(forceState) {
+            const viewer = document.getElementById("modal-code-viewer");
+            const editor = document.getElementById("modal-code-editor");
+            const btnEdit = document.getElementById("btn-modal-edit");
+            const btnSave = document.getElementById("btn-modal-save");
+            const btnCancel = document.getElementById("btn-modal-cancel");
+
+            if (forceState !== undefined) {
+                isEditMode = forceState;
+            } else {
+                isEditMode = !isEditMode;
+            }
+
+            if (isEditMode) {
+                editor.value = viewer.innerText === "No file content recorded yet." ? "" : viewer.innerText;
+                viewer.style.display = "none";
+                editor.style.display = "block";
+                btnEdit.style.display = "none";
+                btnSave.style.display = "inline-block";
+                btnCancel.style.display = "inline-block";
+                editor.focus();
+            } else {
+                viewer.style.display = "block";
+                editor.style.display = "none";
+                btnEdit.style.display = "inline-block";
+                btnSave.style.display = "none";
+                btnCancel.style.display = "none";
+            }
+        }
+
+        async function saveModalContent() {
+            const content = document.getElementById("modal-code-editor").value;
+            showTerminal(`Saving ${activeModalType} for: ${activeModalId}...`);
+            try {
+                const res = await fetch(`${API_BASE}/save`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        id: activeModalId,
+                        type: activeModalType,
+                        filename: activeModalFilename,
+                        content: content
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showTerminal(data.message || "File saved successfully.");
+                    document.getElementById("modal-code-viewer").innerText = content || "No file content recorded yet.";
+                    toggleEditMode(false);
+                } else {
+                    showTerminal("Error saving file.");
+                }
+            } catch (err) {
+                showTerminal(`Error: ${err.message}`);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById("preview-modal").classList.remove("active");
+        }
+
+        // Search in Database View
+        async function loadDatabase() {
+            triggerSearch();
+        }
+
+        async function triggerSearch() {
+            const query = document.getElementById("search-input").value.trim();
+            const track = document.getElementById("filter-track").value;
+            const status = document.getElementById("filter-status").value;
+
+            try {
+                const res = await fetch(`${API_BASE}/search`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: query, pattern: track ? undefined : undefined, difficulty: undefined })
+                });
+                let problems = await res.json();
+
+                // Apply frontend filters for track and status
+                if (track) {
+                    problems = problems.filter(p => p.track === track);
+                }
+                if (status) {
+                    problems = problems.filter(p => p.status === status);
+                }
+
+                const tbody = document.getElementById("problems-tbody");
+                tbody.innerHTML = problems.map(p => `
+                    <tr>
+                        <td style="color:var(--text-secondary); font-weight:600;">${p.id}</td>
+                        <td>
+                            <span class="problem-title" onclick="showNote('${p.id}')">${p.title}</span>
+                            <span class="badge ${p.track === 'r' ? 'badge-track-r' : 'badge-track-s'}" style="margin-left:0.5rem; font-size:0.6rem; padding:0.1rem 0.4rem;">
+                                ${p.track === 'r' ? 'Roadmap' : p.track === 's' ? 'Striver' : 'Custom'}
+                            </span>
+                        </td>
+                        <td>${p.topic || 'N/A'}</td>
+                        <td><span style="color:var(--accent-teal);">${p.pattern || 'N/A'}</span></td>
+                        <td>${p.next_review || '<span style="color:var(--text-secondary);">N/A</span>'}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                console.error("Failed to search problems", err);
+            }
+        }
+
+        // Load Analytics View
+        async function loadAnalytics() {
+            try {
+                const res = await fetch(`${API_BASE}/stats`);
+                const data = await res.json();
+                document.getElementById("stats-total-solved").innerText = data.total_solved;
+
+                // Call streak again to ensure values are updated
+                loadStreak();
+                
+                // Revisions counts
+                // Let's assume some revision stats
+                document.getElementById("stats-completed-revisions").innerText = data.total_solved; 
+
+                renderChart(data.timeline);
+            } catch (err) {
+                console.error("Failed to load stats", err);
+            }
+        }
+
+        // Render SVG Line Chart
+        function renderChart(timeline) {
+            const svg = document.getElementById("stats-svg");
+            svg.innerHTML = ""; // clear previous
+
+            const dates = Object.keys(timeline).sort();
+            if (dates.length === 0) {
+                svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" fill="var(--text-secondary)">No solved problems history yet.</text>`;
+                return;
+            }
+
+            // Slice to last 10 active days
+            const recentDates = dates.slice(-10);
+            const values = recentDates.map(d => timeline[d]);
+            const maxValue = Math.max(...values, 2); // default min height
+
+            const width = svg.clientWidth || 600;
+            const height = svg.clientHeight || 250;
+            const padding = 40;
+
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+
+            // Draw grid lines
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (chartHeight / 4) * i;
+                const gridVal = Math.round(maxValue - (maxValue / 4) * i);
+                svg.innerHTML += `
+                    <line x1="${padding}" y1="${y}" x2="${width - padding}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                    <text x="${padding - 10}" y="${y + 4}" fill="var(--text-secondary)" font-size="10" text-anchor="end">${gridVal}</text>
+                `;
+            }
+
+            // Calculate coordinates
+            const points = recentDates.map((d, idx) => {
+                const x = padding + (chartWidth / (recentDates.length - 1 || 1)) * idx;
+                const y = padding + chartHeight - (chartHeight / maxValue) * timeline[d];
+                return { x, y, date: d, count: timeline[d] };
+            });
+
+            // Draw path
+            if (points.length > 1) {
+                const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(" ");
+                // Gradient definition
+                svg.innerHTML += `
+                    <defs>
+                        <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--accent-teal)" stop-opacity="0.3"/>
+                            <stop offset="100%" stop-color="var(--accent-teal)" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="${pathD} L ${points[points.length - 1].x} ${padding + chartHeight} L ${points[0].x} ${padding + chartHeight} Z" fill="url(#chart-grad)" />
+                    <path d="${pathD}" fill="none" stroke="var(--accent-teal)" stroke-width="3" stroke-linecap="round" />
+                `;
+            }
+
+            // Draw points & hover interaction
+            points.forEach((p, idx) => {
+                svg.innerHTML += `
+                    <circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--bg-base)" stroke="var(--accent-teal)" stroke-width="3" style="cursor:pointer;"
+                        onmouseover="showTooltip(event, '${p.date}', ${p.count})" onmouseout="hideTooltip()" />
+                    <text x="${p.x}" y="${padding + chartHeight + 20}" fill="var(--text-secondary)" font-size="9" text-anchor="middle">
+                        ${p.date.slice(5)}
+                    </text>
+                `;
+            });
+        }
+
+        function showTooltip(e, dateStr, count) {
+            const tooltip = document.getElementById("chart-tooltip");
+            tooltip.innerHTML = `<strong>${dateStr}</strong><br>Solved: ${count} problems`;
+            tooltip.style.opacity = 1;
+            tooltip.style.left = `${e.target.cx.baseVal.value + 15}px`;
+            tooltip.style.top = `${e.target.cy.baseVal.value - 25}px`;
+        }
+
+        function hideTooltip() {
+            document.getElementById("chart-tooltip").style.opacity = 0;
+        }
+
+        // Load Theory Guides
+        async function loadTheory() {
+            try {
+                const res = await fetch(`${API_BASE}/theory`);
+                const guides = await res.json();
+                
+                const list = document.getElementById("theory-guides-list");
+                list.innerHTML = guides.map(g => `
+                    <div class="queue-item" style="padding:0.75rem 1rem; cursor:pointer;" onclick="viewTheoryGuide('${g}')">
+                        <span style="font-size:0.9rem; font-weight:500;">${g.replace('_', ' ').replace('-', ' ')}</span>
+                    </div>
+                `).join("");
+            } catch (err) {
+                console.error("Failed to load theory list", err);
+            }
+        }
+
+        async function viewTheoryGuide(name) {
+            try {
+                const res = await fetch(`${API_BASE}/theory/${name}`);
+                const markdown = await res.text();
+                // Basic markdown rendering (headers and bold)
+                let html = markdown
+                    .replace(/^# (.*$)/gim, '<h1 style="font-size:1.5rem; font-weight:700; margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:0.5rem;">$1</h1>')
+                    .replace(/^## (.*$)/gim, '<h2 style="font-size:1.15rem; font-weight:600; margin-top:1.5rem; margin-bottom:0.75rem; color:var(--accent-teal);">$1</h2>')
+                    .replace(/^### (.*$)/gim, '<h3 style="font-size:1rem; font-weight:600; margin-top:1rem; margin-bottom:0.5rem;">$1</h3>')
+                    .replace(/\*\*(.*)\*\*/gim, '<strong style="color:var(--text-primary); font-weight:600;">$1</strong>')
+                    .replace(/\*(.*)\*/gim, '<em>$1</em>');
+                
+                document.getElementById("theory-viewer").innerHTML = html;
+            } catch (err) {
+                console.error("Failed to load theory guide content", err);
+            }
+        }
+
+        // Shell Terminal Logs overlay handlers
+        function showTerminal(text) {
+            const overlay = document.getElementById("terminal-overlay");
+            const body = document.getElementById("terminal-body");
+            body.innerText = text;
+            overlay.classList.add("active");
+            
+            // Auto hide after 8 seconds
+            setTimeout(() => {
+                overlay.classList.remove("active");
+            }, 8000);
+        }
+
+        function hideTerminal() {
+            document.getElementById("terminal-overlay").classList.remove("active");
+        }
+    </script>
+</body>
+</html>

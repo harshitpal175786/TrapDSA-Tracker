@@ -1,0 +1,23 @@
+{
+  "roadmap": [
+    {"title": "Reverse the array", "topic": "Array", "pattern": "Two Pointers", "page": 9},
+    {"title": "Find the maximum and minimum element in an array", "topic": "Array", "pattern": "Basic", "page": 9},
+    {"title": "Find the Kth max and min element of an array", "topic": "Array", "pattern": "Heap/Sorting", "page": 9},
+    {"title": "Sort an array of 0s, 1s and 2s", "topic": "Array", "pattern": "Two Pointers/Dutch National Flag", "page": 9},
+    {"title": "Move all negative elements to one side", "topic": "Array", "pattern": "Two Pointers", "page": 9},
+    {"title": "Reverse a String", "topic": "String", "pattern": "Two Pointers", "page": 11},
+    {"title": "Check whether a String is Palindrome or not", "topic": "String", "pattern": "Two Pointers", "page": 11},
+    {"title": "Two Sum", "topic": "Most Asked", "pattern": "Hashing", "page": 32},
+    {"title": "3Sum", "topic": "Most Asked", "pattern": "Two Pointers", "page": 32},
+    {"title": "Trapping Rain Water", "topic": "Most Asked", "pattern": "Two Pointers/Stack", "page": 32},
+    {"title": "Merge Intervals", "topic": "Most Asked", "pattern": "Sorting", "page": 32},
+    {"title": "Valid Parentheses", "topic": "Most Asked", "pattern": "Stack", "page": 33}
+  ],
+  "striver": [
+    {"title": "Set Matrix Zeroes", "pattern": "Matrix", "difficulty": "Medium"},
+    {"title": "Pascal's Triangle", "pattern": "Arrays", "difficulty": "Easy"},
+    {"title": "Next Permutation", "pattern": "Arrays", "difficulty": "Medium"},
+    {"title": "Kadane's Algorithm", "pattern": "Arrays", "difficulty": "Medium"},
+    {"title": "Best Time to Buy and Sell Stock", "pattern": "Arrays", "difficulty": "Easy"}
+  ]
+}

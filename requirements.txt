@@ -1,0 +1,14 @@
+# ==============================================================================
+# TrapDSA-Tracker Requirements
+# ==============================================================================
+# 
+# This project is designed to run completely dependency-free using 
+# Python's built-in standard library (http.server, urllib, json, argparse, etc.).
+#
+# No external pip packages (like Flask, Django, or Requests) are required.
+# Just run out-of-the-box!
+#
+# Environment Expectations:
+# - Python 3.8 or higher
+# - macOS / Linux / Windows
+# ==============================================================================
